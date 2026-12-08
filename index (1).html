@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>Sug Box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#0b0d12;--card:#141821;--tx:#eef1f7;--mu:#8a93a6;--ac:#3b82f6;--bd:#222836}
+[data-theme=light]{--bg:#f4f6fb;--card:#fff;--tx:#12151c;--mu:#667085;--bd:#e3e7ef}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 100px}
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px;position:relative;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.35;animation:fl 9s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translate(40px,-50px) scale(1.2)}}
+.box{position:relative;width:100%;max-width:380px;background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:26px;animation:up .5s both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
+h3{font-weight:700}
+.mu{color:var(--mu)}
+.in{width:100%;background:transparent;border:1px solid var(--bd);border-radius:14px;padding:13px 14px;margin-top:12px;outline:0;transition:.2s;display:block}
+.in:focus{border-color:var(--ac);box-shadow:0 0 0 3px #3b82f633}
+.pw{position:relative}
+.pw button{position:absolute;right:8px;top:20px;background:0;border:0;color:var(--mu)}
+.btn{width:100%;margin-top:16px;padding:13px;border:0;border-radius:14px;background:var(--ac);color:#fff;font-weight:700;transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.6}
+.lnk{background:0;border:0;color:var(--ac);padding:8px 0;font-weight:500}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.seg{display:flex;gap:8px;margin-top:12px}
+.seg button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--bd);background:0;transition:.2s;text-transform:capitalize}
+.seg .on{background:var(--ac);border-color:var(--ac);color:#fff}
+.bar{height:4px;border-radius:4px;background:var(--bd);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:.3s}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 0}
+.tabs{display:flex;position:relative;border-bottom:1px solid var(--bd);margin-top:8px}
+.tabs button{flex:1;background:0;border:0;padding:12px;color:var(--mu);font-weight:500}
+.tabs .on{color:var(--tx);font-weight:700}
+.tabs u{position:absolute;bottom:-1px;left:0;width:33.33%;height:3px;background:var(--ac);border-radius:3px;transition:transform .3s}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-top:14px;animation:up .45s both}
+.row{display:flex;align-items:center;gap:10px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--ac);object-fit:cover;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.tag{font-size:12px;padding:2px 10px;border-radius:20px;border:1px solid var(--bd);color:var(--mu);text-transform:capitalize}
+.act{display:flex;gap:18px;margin-top:12px}
+.act button{background:0;border:0;color:var(--mu);display:flex;gap:6px;align-items:center}
+.act .on{color:var(--ac)}
+.act .on svg{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.4)}}
+nav.bot{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;align-items:center;background:var(--card);border-top:1px solid var(--bd);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+nav.bot button{background:0;border:0;color:var(--mu);padding:8px 22px}
+nav.bot .on{color:var(--ac)}
+nav.bot .plus{background:var(--ac);color:#fff;border-radius:16px;padding:10px 22px}
+.shade{position:fixed;inset:0;background:#0009;z-index:9;animation:fi .2s}
+@keyframes fi{from{opacity:0}}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;max-height:88vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));z-index:10;animation:sl .3s}
+@keyframes sl{from{transform:translateY(100%)}}
+.sk{height:110px;border-radius:18px;margin-top:14px;background:linear-gradient(90deg,var(--card),var(--bd),var(--card));background-size:200% 100%;animation:sm 1.2s infinite}
+@keyframes sm{to{background-position:-200% 0}}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:20;animation:up .3s;max-width:90%}
+.crop{display:block;width:260px;height:260px;border-radius:50%;margin:16px auto 8px;touch-action:none;background:#000}
+.center{display:flex;justify-content:center}
+nav.bot button{position:relative}
+.dot{position:absolute;top:6px;right:16px;width:9px;height:9px;border-radius:50%;background:#ef4444;display:none}
+.nrow{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+.nrow.new{font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.5 7.2L4 20l1-4.6A8 8 0 1121 12z"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0112 5c6 0 10 7 10 7a17 17 0 01-3.2 4M6.5 6.6A17 17 0 002 12s4 7 10 7a9.6 9.6 0 004-.9"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"/></symbol>
+<symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></symbol>
+</defs></svg>
+<div id="app"></div>
+<script>
+/* STEP 1: paste your Supabase details here */
+const SB_URL='https://tuqztpnuvcvhbhnukpxd.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR1cXp0cG51dmN2aGJobnVrcHhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwNDIyNzUsImV4cCI6MjEwODYxODI3NX0.eeYqz8WlXQQ9QzGthsTN_Y9XRnFRMMFBd3ESDlhX8N8';
+
+let sb;
+try{
+ if(SB_URL.startsWith('PASTE')||SB_KEY.startsWith('PASTE'))throw new Error('Open index.html and paste your Supabase URL and anon key at the top, then save and refresh.');
+ if(typeof supabase=='undefined')throw new Error('The Supabase library did not load. Check your internet connection and refresh.');
+ sb=supabase.createClient(SB_URL,SB_KEY);
+}catch(e){
+ document.getElementById('app').innerHTML='<div style="min-height:100vh;display:grid;place-items:center;padding:20px"><div style="max-width:380px;background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:26px"><h1>Sug Box</h1><p class="mu" style="margin-top:8px">'+e.message+'</p></div></div>';
+ throw e;
+}
+const root=document.getElementById('app'),$=s=>document.querySelector(s);
+let me,prof,mode='in',role='person',tmp={},resetting=false,tab='fy',sq='',cat='',ip=null;
+try{document.documentElement.dataset.theme=localStorage.t||'dark'}catch{}
+const ic=n=>`<svg class="i"><use href="#${n}"/></svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2800)};
+const av=(p,z=40)=>p?.avatar_url?`<img class="av" style="width:${z}px;height:${z}px" src="${esc(p.avatar_url)}" alt="">`:`<div class="av" style="width:${z}px;height:${z}px;font-size:${z/2.4}px">${esc((p?.name||'?')[0].toUpperCase())}</div>`;
+const devTag=p=>p?.role=='dev'?'<span class="tag">Dev</span>':'';
+function sheet(h){const s=document.createElement('div');s.innerHTML=`<div class="shade"></div><div class="sheet">${h}</div>`;document.body.append(s);s.close=()=>s.remove();s.firstChild.onclick=s.close;return s}
+
+/* ---------- Sign up / log in / forgot password ---------- */
+const T={in:'Welcome back',up:'Create your account',forgot:'Enter your email to get a code',code:'Enter the code we sent you',new:'Choose a new password'};
+const B={in:'Log in',up:'Sign up',forgot:'Send code',code:'Verify code',new:'Save password'};
+function authView(){
+ const m=mode,pwf=m=='in'||m=='up'||m=='new';
+ root.innerHTML=`<div class="auth"><div class="blob" style="width:300px;height:300px;background:#3b82f6;top:-80px;left:-80px"></div><div class="blob" style="width:260px;height:260px;background:#8b5cf6;bottom:-60px;right:-60px;animation-delay:-4s"></div>
+ <form class="box" id="f"><h1>Sug Box</h1><p class="mu">${T[m]}</p>
+ ${m=='up'?`<input class="in" name="name" placeholder="Full name" required><div class="seg"><button type="button" data-r="person" class="${role=='person'?'on':''}">I have ideas</button><button type="button" data-r="dev" class="${role=='dev'?'on':''}">I build apps</button></div>`:''}
+ ${m=='in'||m=='up'||m=='forgot'?`<input class="in" name="email" type="email" placeholder="Email" required value="${esc(tmp.email||'')}">`:''}
+ ${m=='code'?`<input class="in" name="code" inputmode="numeric" maxlength="8" placeholder="Code from your email" required>`:''}
+ ${pwf?`<div class="pw"><input class="in" name="pw" type="password" minlength="6" placeholder="${m=='new'?'New password':'Password'}" required><button type="button" class="eye" aria-label="Show or hide password">${ic('eye')}</button></div>${m!='in'?'<div class="bar"><i id="st"></i></div>':''}`:''}
+ <button class="btn">${B[m]}</button>
+ <div class="center" style="gap:16px;margin-top:8px">${m=='in'?`<button type="button" class="lnk" data-m="forgot">Forgot password?</button><button type="button" class="lnk" data-m="up">Create account</button>`:m=='up'?`<button type="button" class="lnk" data-m="in">I have an account</button>`:m!='new'?`<button type="button" class="lnk" data-m="in">Back to log in</button>`:''}</div></form></div>`;
+ const f=$('#f'),el=f.elements;
+ f.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;authView()});
+ f.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{role=b.dataset.r;f.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x==b))});
+ const eye=f.querySelector('.eye');
+ if(eye)eye.onclick=()=>{const h=el.pw.type=='password';el.pw.type=h?'text':'password';eye.innerHTML=ic(h?'off':'eye')};
+ if($('#st'))el.pw.oninput=()=>{const v=el.pw.value;$('#st').style.width=([v.length>=8,/[A-Z]/.test(v),/\d/.test(v),/\W/.test(v)].filter(Boolean).length*25)+'%'};
+ f.onsubmit=async e=>{
+  e.preventDefault();const d=Object.fromEntries(new FormData(f)),btn=f.querySelector('.btn');btn.disabled=true;let r;
+  if(m=='in')r=await sb.auth.signInWithPassword({email:d.email,password:d.pw});
+  if(m=='up'){r=await sb.auth.signUp({email:d.email,password:d.pw,options:{data:{name:d.name,role},emailRedirectTo:location.origin}});if(!r.error&&!r.data.session){toast('Check your email to confirm, then log in');mode='in';return authView()}}
+  if(m=='forgot'){r=await sb.auth.signInWithOtp({email:d.email,options:{shouldCreateUser:false}});if(!r.error){tmp.email=d.email;mode='code';return authView()}}
+  if(m=='code'){resetting=true;r=await sb.auth.verifyOtp({email:tmp.email,token:d.code.trim(),type:'email'});if(r.error)resetting=false;else{mode='new';return authView()}}
+  if(m=='new'){r=await sb.auth.updateUser({password:d.pw});if(!r.error){resetting=false;toast('Password changed');return boot(r.data.user)}}
+  btn.disabled=false;
+  if(r&&r.error){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');toast(r.error.message)}
+ };
+}
+sb.auth.onAuthStateChange((e,s)=>{
+ if(resetting||!['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT'].includes(e))return;
+ if(s&&me&&s.user.id==me.id)return;
+ setTimeout(()=>s?boot(s.user):(me=null,mode='in',authView()),0);
+});
+
+setTimeout(()=>{if(!me&&!resetting&&!root.innerHTML.trim())authView()},1500);
+
+/* ---------- App shell ---------- */
+async function boot(u){
+ me=u;const{data}=await sb.from('profiles').select('*').eq('id',u.id).single();prof=data||{name:'You'};
+ root.innerHTML=`<div class="wrap" id="v"></div><nav class="bot"><button data-n="home" aria-label="Home">${ic('home')}</button><button data-n="bell" aria-label="Notifications">${ic('bell')}<i class="dot" id="bd"></i></button><button class="plus" id="np" aria-label="New idea">${ic('plus')}</button><button data-n="me" aria-label="Profile">${ic('user')}</button></nav>`;
+ root.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>go(b.dataset.n=='me'?me.id:b.dataset.n));
+ $('#np').onclick=postSheet;dot();
+ const h=location.hash.match(/^#idea-(\d+)/);go(h?'idea:'+h[1]:'home');
+}
+setInterval(()=>{if(me)dot()},45000);
+async function dot(){
+ const{count}=await sb.from('notifications').select('*',{count:'exact',head:true}).eq('user_id',me.id).eq('read',false);
+ const d=$('#bd');if(d)d.style.display=count?'block':'none';
+}
+function go(v){
+ const k=v=='bell'?'bell':v.startsWith('idea:')||v=='home'?'home':'me';
+ document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',b.dataset.n==k));
+ v=='home'?home():v=='bell'?notifs():v.startsWith('idea:')?single(v.slice(5)):profile(v);window.scrollTo(0,0);
+}
+
+/* ---------- Home feed ---------- */
+function home(){
+ const keys=['fy','fol','top'],names=['For you','Following','Most wanted'];sq='';cat='';
+ $('#v').innerHTML=`<header class="top"><div class="row" style="justify-content:space-between"><h1>Sug Box</h1><div><button class="lnk" id="sb" aria-label="Search">${ic('search')}</button> <button class="lnk" id="th" aria-label="Switch theme">${ic('moon')}</button></div></div><div id="sr"></div><div class="tabs">${keys.map((k,i)=>`<button data-t="${k}" class="${tab==k?'on':''}">${names[i]}</button>`).join('')}<u style="transform:translateX(${keys.indexOf(tab)*100}%)"></u></header><div id="list"></div>`;
+ const load=()=>ideas($('#list'),{follow:tab=='fol',sort:tab=='top',q:sq,cat});
+ $('#sb').onclick=()=>{
+  const s=$('#sr');if(s.innerHTML){s.innerHTML='';sq='';cat='';return load()}
+  s.innerHTML=`<input class="in" id="si" placeholder="Search ideas"><div class="seg">${['','app','website','game'].map(c=>`<button type="button" data-c2="${c}" class="${c==cat?'on':''}">${c||'all'}</button>`).join('')}</div>`;
+  let t;$('#si').oninput=e=>{clearTimeout(t);t=setTimeout(()=>{sq=e.target.value.trim().replace(/[,()%]/g,' ');load()},350)};
+  s.querySelectorAll('[data-c2]').forEach(b=>b.onclick=()=>{cat=b.dataset.c2;s.querySelectorAll('[data-c2]').forEach(x=>x.classList.toggle('on',x==b));load()});
+ };
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x==b));$('.tabs u').style.transform=`translateX(${keys.indexOf(tab)*100}%)`;load()});
+ $('#th').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme=='light'?'dark':'light';try{localStorage.t=d.dataset.theme}catch{}};
+ load();
+}
+const card=(x,m,i)=>`<div class="card" style="animation-delay:${Math.min(i,8)*50}ms"><div class="row" data-p="${x.profiles.id}" style="cursor:pointer">${av(x.profiles)}<div><b>${esc(x.profiles.name)}</b> ${devTag(x.profiles)}</div></div><h3 style="margin-top:12px">${esc(x.title)}</h3><p class="mu">${esc(x.body)}</p><div class="row" style="margin-top:10px"><span class="tag">${esc(x.category)}</span><span class="tag">${(x.builds||[]).some(k=>k.done)?'done':(x.builds||[]).length?'building':'open'}</span></div><div class="act"><button data-v="${x.id}" class="${m?'on':''}" aria-label="Vote">${ic('up')}<span>${x.votes[0].count}</span></button><button data-c="${x.id}" aria-label="Comments">${ic('chat')}<span>${x.comments[0].count}</span></button><button data-sv="${x.id}" class="${x.sv?'on':''}" aria-label="Save">${ic('bookmark')}</button><button data-sh="${x.id}" aria-label="Share">${ic('share')}</button></div>${bb(x)}</div>`;
+const bb=x=>{
+ if(prof.role!='dev'||x.user_id==me.id)return'';
+ const mb=(x.builds||[]).find(k=>k.user_id==me.id);
+ return mb&&mb.done?'':`<button class="btn" data-b="${x.id}" style="margin-top:12px">${mb?'Mark as done':'I’ll build this'}</button>`;
+};
+async function ideas(el,o={}){
+ el._o=o;el.innerHTML='<div class="sk"></div>'.repeat(3);
+ let q=sb.from('ideas').select('*,profiles(id,name,avatar_url,role),votes(count),comments(count),builds(user_id,done)').order('created_at',{ascending:false}).limit(60);
+ if(o.uid)q=q.eq('user_id',o.uid);
+ if(o.id)q=q.eq('id',o.id);
+ if(o.cat)q=q.eq('category',o.cat);
+ if(o.q)q=q.or(`title.ilike.%${o.q}%,body.ilike.%${o.q}%`);
+ if(o.saved){const{data:s}=await sb.from('saves').select('idea_id').eq('user_id',me.id);q=q.in('id',(s||[]).map(x=>x.idea_id))}
+ if(o.follow){const{data:f}=await sb.from('follows').select('following').eq('follower',me.id);q=q.in('user_id',(f||[]).map(x=>x.following))}
+ const[{data:L},{data:mv},{data:sv}]=await Promise.all([q,sb.from('votes').select('idea_id').eq('user_id',me.id),sb.from('saves').select('idea_id').eq('user_id',me.id)]);
+ const mine=new Set((mv||[]).map(x=>x.idea_id)),svs=new Set((sv||[]).map(x=>x.idea_id));let l=L||[];l.forEach(x=>x.sv=svs.has(x.id));
+ if(o.sort)l.sort((a,b)=>b.votes[0].count-a.votes[0].count);
+ el.innerHTML=l.length?l.map((x,i)=>card(x,mine.has(x.id),i)).join(''):`<p class="mu" style="text-align:center;margin-top:40px">${o.follow?'Follow people to see their ideas here.':'No ideas yet. Tap the plus button to post the first one.'}</p>`;
+ el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>vote(b));
+ el.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>toggleSave(b));
+ el.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>share(+b.dataset.sh));
+ el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>buildIdea(b));
+ el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>comments(+b.dataset.c));
+ el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go(b.dataset.p));
+}
+async function vote(b){
+ const on=b.classList.contains('on'),id=+b.dataset.v,s=b.querySelector('span');
+ b.classList.toggle('on');s.textContent=+s.textContent+(on?-1:1);
+ const r=on?await sb.from('votes').delete().match({idea_id:id,user_id:me.id}):await sb.from('votes').insert({idea_id:id});
+ if(r.error){b.classList.toggle('on');s.textContent=+s.textContent+(on?1:-1);toast(r.error.message)}
+}
+
+/* ---------- Notifications, saving, sharing, building ---------- */
+const NT={vote:'voted for your idea',comment:'commented on your idea',follow:'started following you',build:'is building your idea',done:'finished building your idea'};
+async function notifs(){
+ const v=$('#v');v.innerHTML='<h1 style="padding-top:16px">Notifications</h1><div id="nl"><div class="sk"></div></div>';
+ const{data}=await sb.from('notifications').select('*,actor:profiles!actor(id,name,avatar_url,role)').order('created_at',{ascending:false}).limit(50);
+ const nl=$('#nl');
+ nl.innerHTML=(data||[]).filter(n=>n.actor).map(n=>`<div class="nrow ${n.read?'':'new'}" data-go="${n.idea_id?'idea:'+n.idea_id:n.actor.id}">${av(n.actor,40)}<div><b>${esc(n.actor.name)}</b> ${NT[n.type]||''}</div></div>`).join('')||'<p class="mu" style="margin-top:40px;text-align:center">No notifications yet.</p>';
+ nl.querySelectorAll('[data-go]').forEach(r=>r.onclick=()=>go(r.dataset.go));
+ await sb.from('notifications').update({read:true}).eq('user_id',me.id).eq('read',false);dot();
+}
+function single(id){
+ $('#v').innerHTML='<div style="padding-top:12px"><button class="lnk" id="bk">Back</button></div><div id="il"></div>';
+ $('#bk').onclick=()=>go('home');ideas($('#il'),{id});
+}
+async function toggleSave(b){
+ const on=b.classList.contains('on'),id=+b.dataset.sv;b.classList.toggle('on');
+ const r=on?await sb.from('saves').delete().match({idea_id:id,user_id:me.id}):await sb.from('saves').insert({idea_id:id});
+ if(r.error){b.classList.toggle('on');toast(r.error.message)}else toast(on?'Removed from saved':'Saved');
+}
+async function share(id){
+ const url=location.origin+'/#idea-'+id;
+ try{if(navigator.share)return await navigator.share({title:'Sug Box',url});await navigator.clipboard.writeText(url);toast('Link copied')}catch{}
+}
+async function buildIdea(b){
+ const id=+b.dataset.b,done=b.textContent.trim()=='Mark as done';b.disabled=true;
+ const r=done?await sb.from('builds').update({done:true}).match({idea_id:id,user_id:me.id}):await sb.from('builds').insert({idea_id:id});
+ if(r.error){b.disabled=false;return toast(r.error.message)}
+ toast(done?'Marked as done':'You are now building this');
+ const box=b.closest('#list,#pl,#sv,#il');ideas(box,box._o);
+}
+
+/* ---------- Post an idea ---------- */
+function postSheet(){
+ let cat='app';
+ const s=sheet(`<h3>New idea</h3><input class="in" id="pt" placeholder="What do you want built?"><textarea class="in" id="pb" rows="4" placeholder="Who is it for and what should it do?"></textarea><div class="seg">${['app','website','game'].map(c=>`<button type="button" data-k="${c}" class="${c==cat?'on':''}">${c}</button>`).join('')}</div><button class="btn" id="pp">Post idea</button>`);
+ s.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{cat=b.dataset.k;s.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x==b))});
+ s.querySelector('#pp').onclick=async()=>{
+  const t=s.querySelector('#pt').value.trim();if(!t)return toast('Write a title first');
+  const r=await sb.from('ideas').insert({title:t,body:s.querySelector('#pb').value.trim(),category:cat});
+  if(r.error)return toast(r.error.message);s.close();toast('Idea posted');go('home');
+ };
+}
+
+/* ---------- Comments ---------- */
+async function comments(id){
+ const s=sheet(`<h3>Comments</h3><div id="cl"></div><div class="row" style="margin-top:14px"><input class="in" id="ci" placeholder="Write a comment" style="margin:0"><button class="lnk" id="cs" aria-label="Send">${ic('send')}</button></div>`);
+ const load=async()=>{
+  const{data}=await sb.from('comments').select('*,profiles(name,avatar_url,role)').eq('idea_id',id).order('created_at');
+  s.querySelector('#cl').innerHTML=(data||[]).map(c=>`<div class="row" style="align-items:flex-start;margin-top:14px">${av(c.profiles,34)}<div><b>${esc(c.profiles.name)}</b> ${devTag(c.profiles)}<div>${esc(c.body)}</div></div></div>`).join('')||'<p class="mu" style="margin-top:12px">No comments yet. Be the first.</p>';
+ };
+ load();
+ s.querySelector('#cs').onclick=async()=>{
+  const i=s.querySelector('#ci');if(!i.value.trim())return;
+  const r=await sb.from('comments').insert({idea_id:id,body:i.value.trim()});
+  if(r.error)return toast(r.error.message);i.value='';load();
+ };
+}
+
+/* ---------- Profile ---------- */
+async function profile(id){
+ const v=$('#v');v.innerHTML='<div class="sk"></div>';
+ const[{data:p},{count:fc},{data:f}]=await Promise.all([
+  sb.from('profiles').select('*').eq('id',id).single(),
+  sb.from('follows').select('*',{count:'exact',head:true}).eq('following',id),
+  sb.from('follows').select('follower').eq('following',id).eq('follower',me.id)]);
+ if(!p)return v.innerHTML='<p class="mu" style="margin-top:40px;text-align:center">Profile not found.</p>';
+ const own=id==me.id,fl=(f||[]).length>0;
+ v.innerHTML=`<div style="text-align:center;padding-top:28px;animation:up .4s both"><div class="center">${av(p,92)}</div><h1 style="margin-top:12px">${esc(p.name)}</h1><span class="tag">${p.role=='dev'?'Developer':'Member'}</span><p class="mu" style="margin-top:10px">${esc(p.bio)}</p><p style="margin-top:8px"><b>${fc||0}</b> <span class="mu">followers</span></p><button class="btn" id="pa" style="max-width:240px">${own?'Edit profile':fl?'Following':'Follow'}</button>${own?`<div>${ip?'<button class="lnk" id="ins">Install app</button> ':''}<button class="lnk" id="lo">Log out</button></div>`:''}</div><h3 style="margin-top:24px">Ideas</h3><div id="pl"></div>${own?'<h3 style="margin-top:24px">Saved</h3><div id="sv"></div>':''}`;
+ ideas($('#pl'),{uid:id});if(own)ideas($('#sv'),{saved:true});
+ $('#pa').onclick=own?()=>editSheet(p):async()=>{
+  const r=fl?await sb.from('follows').delete().match({follower:me.id,following:id}):await sb.from('follows').insert({following:id});
+  if(r.error)return toast(r.error.message);profile(id);
+ };
+ if(own){$('#lo').onclick=()=>sb.auth.signOut();if(ip)$('#ins').onclick=()=>ip.prompt()}
+}
+
+/* ---------- Edit profile with round photo editor ---------- */
+function editSheet(p){
+ let im=null,ox=0,oy=0,z=1,d=null;
+ const s=sheet(`<h3>Edit profile</h3><canvas class="crop" id="cv" width="400" height="400"></canvas><input type="range" id="zm" min="1" max="3" step="0.01" value="1" style="width:100%;display:none" aria-label="Zoom"><button class="lnk" id="ch" style="display:block;margin:0 auto">Change photo</button><input type="file" id="fi" accept="image/*" hidden><input class="in" id="en" placeholder="Name" value="${esc(p.name)}"><textarea class="in" id="eb" rows="3" placeholder="Bio">${esc(p.bio)}</textarea><button class="btn" id="es">Save changes</button>`);
+ const cv=s.querySelector('#cv'),x=cv.getContext('2d');
+ const draw=()=>{
+  x.fillStyle=im?'#000':'#3b82f6';x.fillRect(0,0,400,400);
+  if(!im){x.fillStyle='#fff';x.font='700 170px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText((p.name||'?')[0].toUpperCase(),200,215);return}
+  const k=Math.max(400/im.width,400/im.height)*z,w=im.width*k,h=im.height*k,lx=(w-400)/2,ly=(h-400)/2;
+  ox=Math.max(-lx,Math.min(lx,ox));oy=Math.max(-ly,Math.min(ly,oy));
+  x.drawImage(im,(400-w)/2+ox,(400-h)/2+oy,w,h);
+ };
+ draw();
+ cv.onpointerdown=e=>{d=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!d||!im)return;const r=400/cv.getBoundingClientRect().width;ox+=(e.clientX-d[0])*r;oy+=(e.clientY-d[1])*r;d=[e.clientX,e.clientY];draw()};
+ cv.onpointerup=()=>d=null;
+ s.querySelector('#zm').oninput=e=>{z=+e.target.value;draw()};
+ s.querySelector('#ch').onclick=()=>s.querySelector('#fi').click();
+ s.querySelector('#fi').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;im=new Image();
+  im.onload=()=>{ox=oy=0;z=1;s.querySelector('#zm').value=1;s.querySelector('#zm').style.display='block';draw()};
+  im.src=URL.createObjectURL(f);
+ };
+ s.querySelector('#es').onclick=async()=>{
+  let url=p.avatar_url;
+  if(im){
+   const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.88)),path=me.id+'.jpg';
+   const u=await sb.storage.from('avatars').upload(path,b,{upsert:true,contentType:'image/jpeg'});
+   if(u.error)return toast(u.error.message);
+   url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?t='+Date.now();
+  }
+  const name=s.querySelector('#en').value.trim()||p.name,bio=s.querySelector('#eb').value.trim();
+  const r=await sb.from('profiles').update({name,bio,avatar_url:url}).eq('id',me.id);
+  if(r.error)return toast(r.error.message);
+  s.close();toast('Profile saved');profile(me.id);
+ };
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'));
+</script>
+</body>
+</html>
